@@ -1,0 +1,21 @@
+# Python
+.venv/
+.tools/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.tmp/
+logs/
+
+# Model nặng (tải riêng, xem README)
+*.pt
+*.onnx
+*_ncnn_model/
+
+# Mô hình 3D tòa nhà (nhóm chia sẻ riêng)
+DronePi/exports/
+DronePi/exports.zip
+*.glb
+*.obj
+*.zip

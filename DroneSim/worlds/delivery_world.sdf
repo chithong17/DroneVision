@@ -1,0 +1,246 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="delivery_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+
+    <!-- Mặt sân giao hàng -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>40 40</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>40 40</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.35 0.38 0.35 1</ambient>
+            <diffuse>0.45 0.50 0.45 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Bãi đáp Home (ID 1) tại gốc tọa độ (0, 0) -->
+    <model name="home_pad_id1">
+      <static>true</static>
+      <pose>0 0 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="pad_base">
+          <geometry><box><size>0.65 0.65 0.01</size></box></geometry>
+          <material>
+            <ambient>0.15 0.35 0.75 1</ambient>
+            <diffuse>0.20 0.45 0.85 1</diffuse>
+          </material>
+        </visual>
+        <visual name="aruco_surface">
+          <pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.50 0.50 0.002</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>textures/aruco_id1_home.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Bãi đáp Giao Hàng (ID 0) tại (3.2, 0) -->
+    <model name="delivery_pad_id0">
+      <static>true</static>
+      <pose>3.2 0 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="pad_base">
+          <geometry><box><size>0.65 0.65 0.01</size></box></geometry>
+          <material>
+            <ambient>0.15 0.65 0.25 1</ambient>
+            <diffuse>0.20 0.75 0.30 1</diffuse>
+          </material>
+        </visual>
+        <visual name="aruco_surface">
+          <pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.50 0.50 0.002</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>textures/aruco_id0_delivery.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Cột vật cản đỏ đặt ngay trên đường bay (1.5, 0.05) để test né vật cản -->
+    <model name="obstacle_pillar_1">
+      <static>true</static>
+      <pose>1.5 0.05 0.9 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.45 0.45 1.8</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.45 0.45 1.8</size></box></geometry>
+          <material><ambient>0.8 0.25 0.2 1</ambient><diffuse>0.85 0.3 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Hộp vật cản vàng lệch bên phải -->
+    <model name="obstacle_box_2">
+      <static>true</static>
+      <pose>1.9 -0.85 0.7 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.55 0.55 1.4</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.55 0.55 1.4</size></box></geometry>
+          <material><ambient>0.85 0.55 0.1 1</ambient><diffuse>0.9 0.6 0.15 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Quadcopter giao hàng: Camera nhìn xuống + LiDAR quét vật cản + Odometry + VelocityControl -->
+    <model name="delivery_drone">
+      <pose>0 0 1.2 0 0 0</pose>
+      <link name="base_link">
+        <gravity>false</gravity>
+        <inertial>
+          <mass>1.2</mass>
+          <inertia>
+            <ixx>0.02</ixx><iyy>0.02</iyy><izz>0.04</izz>
+          </inertia>
+        </inertial>
+
+        <collision name="body_col">
+          <geometry><box><size>0.22 0.22 0.08</size></box></geometry>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.22 0.22 0.08</size></box></geometry>
+          <material><ambient>0.12 0.14 0.18 1</ambient><diffuse>0.18 0.22 0.28 1</diffuse></material>
+        </visual>
+
+        <!-- Thanh chữ X -->
+        <visual name="arm_1">
+          <pose>0 0 0 0 0 0.7854</pose>
+          <geometry><box><size>0.55 0.03 0.02</size></box></geometry>
+          <material><ambient>0.25 0.25 0.25 1</ambient><diffuse>0.35 0.35 0.35 1</diffuse></material>
+        </visual>
+        <visual name="arm_2">
+          <pose>0 0 0 0 0 -0.7854</pose>
+          <geometry><box><size>0.55 0.03 0.02</size></box></geometry>
+          <material><ambient>0.25 0.25 0.25 1</ambient><diffuse>0.35 0.35 0.35 1</diffuse></material>
+        </visual>
+
+        <!-- 4 cánh quạt (2 cánh trước đỏ, 2 cánh sau xanh dương) -->
+        <visual name="rotor_fl">
+          <pose>0.19 0.19 0.03 0 0 0</pose>
+          <geometry><cylinder><radius>0.11</radius><length>0.008</length></cylinder></geometry>
+          <material><ambient>0.9 0.15 0.15 0.85</ambient><diffuse>0.95 0.2 0.2 0.85</diffuse></material>
+        </visual>
+        <visual name="rotor_fr">
+          <pose>0.19 -0.19 0.03 0 0 0</pose>
+          <geometry><cylinder><radius>0.11</radius><length>0.008</length></cylinder></geometry>
+          <material><ambient>0.9 0.15 0.15 0.85</ambient><diffuse>0.95 0.2 0.2 0.85</diffuse></material>
+        </visual>
+        <visual name="rotor_rl">
+          <pose>-0.19 0.19 0.03 0 0 0</pose>
+          <geometry><cylinder><radius>0.11</radius><length>0.008</length></cylinder></geometry>
+          <material><ambient>0.15 0.45 0.95 0.85</ambient><diffuse>0.2 0.55 1.0 0.85</diffuse></material>
+        </visual>
+        <visual name="rotor_rr">
+          <pose>-0.19 -0.19 0.03 0 0 0</pose>
+          <geometry><cylinder><radius>0.11</radius><length>0.008</length></cylinder></geometry>
+          <material><ambient>0.15 0.45 0.95 0.85</ambient><diffuse>0.2 0.55 1.0 0.85</diffuse></material>
+        </visual>
+
+        <!-- Camera dưới bụng nhìn thẳng xuống đất -->
+        <sensor name="downward_camera" type="camera">
+          <pose>0 0 -0.06 0 1.5708 0</pose>
+          <always_on>true</always_on>
+          <update_rate>20</update_rate>
+          <visualize>true</visualize>
+          <topic>/drone/camera</topic>
+          <camera>
+            <horizontal_fov>1.047</horizontal_fov>
+            <image>
+              <width>640</width>
+              <height>480</height>
+              <format>R8G8B8</format>
+            </image>
+            <clip>
+              <near>0.05</near>
+              <far>30.0</far>
+            </clip>
+          </camera>
+        </sensor>
+
+        <!-- Cảm biến LiDAR 2D quét 360 độ xung quanh để phát hiện & né cột/vật cản -->
+        <sensor name="obstacle_lidar" type="gpu_lidar">
+          <pose>0 0 0.06 0 0 0</pose>
+          <always_on>true</always_on>
+          <update_rate>15</update_rate>
+          <visualize>true</visualize>
+          <topic>/drone/lidar</topic>
+          <ray>
+            <scan>
+              <horizontal>
+                <samples>72</samples>
+                <resolution>1</resolution>
+                <min_angle>-3.14159</min_angle>
+                <max_angle>3.14159</max_angle>
+              </horizontal>
+            </scan>
+            <range>
+              <min>0.20</min>
+              <max>6.0</max>
+              <resolution>0.02</resolution>
+            </range>
+          </ray>
+        </sensor>
+      </link>
+
+      <!-- Điều khiển vận tốc (vx, vy, vz, yaw_rate) -->
+      <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
+        <topic>/model/delivery_drone/cmd_vel</topic>
+      </plugin>
+
+      <!-- Xuất tọa độ thực (x, y, z) của drone -->
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <odom_topic>/model/delivery_drone/odometry</odom_topic>
+        <odom_publish_frequency>25</odom_publish_frequency>
+        <dimensions>3</dimensions>
+      </plugin>
+    </model>
+  </world>
+</sdf>

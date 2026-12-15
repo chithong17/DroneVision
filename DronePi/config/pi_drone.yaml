@@ -1,0 +1,88 @@
+# Cấu hình chạy thật trên Raspberry Pi OS (64-bit) + ESP32 qua UART
+profile: pi_drone
+
+camera:
+  backend: picam2            # Đổi thành opencv nếu dùng USB webcam trên Pi
+  source: 0
+  width: 640
+  height: 480
+  fps: 30
+  flip_horizontal: false
+  flip_vertical: false
+
+vision:
+  aruco:
+    enabled: true
+    dictionary: DICT_4X4_50
+    delivery_marker_id: 0
+    home_marker_id: 1
+    marker_size_m: 0.15
+    focal_length_px: 620.0
+
+  yolo:
+    enabled: true
+    # Trên Raspberry Pi khuyến nghị dùng model đã export sang NCNN hoặc ONNX:
+    # models/yolo11n_ncnn_model hoặc models/yolo11n.onnx
+    model_path: models/yolo11n_ncnn_model
+    imgsz: 320
+    conf_threshold: 0.40
+    iou_threshold: 0.45
+    run_every_n_frames: 2
+    device: cpu
+    obstacle_classes:
+      - person
+      - chair
+      - bottle
+      - potted plant
+      - bicycle
+      - car
+    person_safety_classes:
+      - person
+    obstacle_area_threshold: 0.12
+
+  depth:
+    enabled: true
+    model_path: models/midas_v21_small_256.onnx
+    run_every_n_frames: 3          # Trên Raspberry Pi chạy mỗi 3 frame cho mượt
+    num_bins: 24
+    hfov_deg: 75.0
+    close_threshold: 680.0
+    tau_high: 0.28
+    tau_low: 0.14
+    inflate_bins: 2
+    min_gap_bins: 4
+
+navigation:
+  kp_xy: 0.85
+  kp_yaw: 0.60
+  deadband_xy: 0.08
+  deadband_yaw_deg: 6.0
+  max_vxy: 0.50
+  max_vz: 0.35
+  max_yaw_rate: 0.45
+  smoothing_alpha: 0.35
+  align_hold_sec: 1.5
+  descend_target_dist_m: 0.45
+  drop_hold_sec: 2.0
+  target_lost_timeout_sec: 2.0
+  auto_start_mission: false  # Trên drone thật mặc định IDLE, chờ lệnh START
+
+flight_link:
+  backend: serial            # UART thật nối sang ESP32
+  send_rate_hz: 20.0
+  serial_port: /dev/serial0  # Cổng UART GPIO trên Raspberry Pi
+  serial_baud: 115200
+  tcp_host: 192.168.4.1
+  tcp_port: 3333
+
+ui:
+  show_window: false         # Trên Pi chạy headless (không màn hình)
+  web_stream:
+    enabled: true            # Xem trực tiếp qua http://raspberrypi.local:8000
+    host: 0.0.0.0
+    port: 8000
+    jpeg_quality: 70
+
+logging:
+  enabled: true
+  dir: logs

@@ -1,0 +1,91 @@
+# Cấu hình chạy thử nghiệm trên Laptop (Windows + Webcam / IP Webcam điện thoại)
+profile: pc_webcam
+
+camera:
+  backend: opencv            # opencv | picam2
+  # Dùng 0 cho webcam laptop; hoặc chuỗi URL cho app IP Webcam trên điện thoại:
+  # Ví dụ: "http://192.168.1.25:8080/video"
+  source: 0
+  width: 640
+  height: 480
+  fps: 30
+  flip_horizontal: false
+  flip_vertical: false
+
+vision:
+  aruco:
+    enabled: true
+    dictionary: DICT_4X4_50
+    delivery_marker_id: 0    # Mã bãi đáp giao hàng
+    home_marker_id: 1        # Mã điểm xuất phát (RTL)
+    marker_size_m: 0.15      # Kích thước cạnh mã thật (15 cm)
+    focal_length_px: 620.0   # Ước lượng tiêu cự cho 640x480 (hiệu chỉnh sau)
+
+  yolo:
+    enabled: true            # Đã cài sẵn YOLO11n CPU nhẹ trên ổ D (có thể bật/tắt ngay trên Web)
+    model_path: models/yolo11n.pt
+    imgsz: 320               # Giữ 320 hoặc 416 để giống hiệu năng trên Pi
+    conf_threshold: 0.40
+    iou_threshold: 0.45
+    run_every_n_frames: 2    # Chạy AI mỗi 2 frame để giữ mượt camera/ArUco
+    device: cpu
+    obstacle_classes:
+      - person
+      - chair
+      - bottle
+      - potted plant
+      - bicycle
+      - car
+    person_safety_classes:
+      - person
+    obstacle_area_threshold: 0.12  # Nếu vật cản chiếm >12% diện tích vùng giữa -> cảnh báo né
+
+  depth:
+    enabled: true                  # Bật AI MiDaS v2.1 Small Depth + VFH+ 24-bin
+    model_path: models/midas_v21_small_256.onnx
+    run_every_n_frames: 2
+    num_bins: 24
+    hfov_deg: 75.0
+    close_threshold: 680.0
+    tau_high: 0.28
+    tau_low: 0.14
+    inflate_bins: 2
+    min_gap_bins: 4
+
+navigation:
+  # Bộ điều khiển dẫn đường (Guidance)
+  kp_xy: 0.85
+  kp_yaw: 0.60
+  deadband_xy: 0.08          # Vùng tâm chấp nhận (±8% nửa khung hình)
+  deadband_yaw_deg: 6.0      # Sai số góc yaw chấp nhận (±6 độ)
+  max_vxy: 0.60              # Tốc độ ngang tối đa (chuẩn hóa 0..1)
+  max_vz: 0.40               # Tốc độ dọc tối đa (chuẩn hóa 0..1)
+  max_yaw_rate: 0.50         # Tốc độ xoay tối đa (chuẩn hóa 0..1)
+  smoothing_alpha: 0.35      # Lọc mượt EMA (0..1, nhỏ = mượt hơn)
+
+  # Tham số Mission State Machine
+  align_hold_sec: 1.5        # Giữ đúng tâm đủ 1.5s mới chuyển sang hạ độ cao
+  descend_target_dist_m: 0.45 # Khoảng cách mục tiêu để mở chốt thả hàng (m)
+  drop_hold_sec: 2.0         # Thời gian mở chốt thả hàng (giây)
+  target_lost_timeout_sec: 2.5 # Quá 2.5s không thấy marker -> quay lại SEARCH / FAILSAFE
+  auto_start_mission: true   # Tự động vào trạng thái SEARCH khi chạy
+
+flight_link:
+  backend: mock              # mock | serial | tcp
+  send_rate_hz: 20.0
+  serial_port: COM3
+  serial_baud: 115200
+  tcp_host: 192.168.4.1
+  tcp_port: 3333
+
+ui:
+  show_window: true          # Mở cửa sổ OpenCV trực tiếp trên laptop
+  web_stream:
+    enabled: true            # Bật web stream để xem từ trình duyệt
+    host: 0.0.0.0
+    port: 8000
+    jpeg_quality: 75
+
+logging:
+  enabled: true
+  dir: logs

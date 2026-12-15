@@ -1,0 +1,403 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="fpt_atrium_5floors">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <scene>
+      <ambient>0.75 0.75 0.74 1</ambient>
+      <background>0.86 0.91 0.96 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 24 0 0 0</pose>
+      <diffuse>0.95 0.95 0.92 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.20 0.12 -0.97</direction>
+    </light>
+
+    <light type="point" name="atrium_light_low">
+      <pose>0 0 6 0 0 0</pose>
+      <diffuse>0.55 0.55 0.52 1</diffuse>
+      <attenuation><range>35</range><constant>0.4</constant><linear>0.02</linear><quadratic>0.001</quadratic></attenuation>
+    </light>
+
+    <light type="point" name="atrium_light_high">
+      <pose>0 0 15 0 0 0</pose>
+      <diffuse>0.60 0.60 0.58 1</diffuse>
+      <attenuation><range>35</range><constant>0.4</constant><linear>0.02</linear><quadratic>0.001</quadratic></attenuation>
+    </light>
+
+    <!-- Góc nhìn camera GUI nhìn từ phía Tây sang dãy 5 tầng có người nhận ở (8.5, 1.5) -->
+    <gui fullscreen="0">
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <title>3D View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.68 0.68 0.68</ambient_light>
+        <background_color>0.86 0.91 0.96</background_color>
+        <camera_pose>-7.5 -6.5 9.5 0 0.35 0.52</camera_pose>
+      </plugin>
+      <plugin filename="EntityContextMenuPlugin" name="Entity context menu"/>
+      <plugin filename="GzSceneManager" name="Scene Manager"/>
+      <plugin filename="InteractiveViewControl" name="Interactive view control"/>
+      <plugin filename="CameraTracking" name="Camera Tracking"/>
+      <plugin filename="WorldControl" name="World control">
+        <gz-gui>
+          <title>World control</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">72</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="left" target="left"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </gz-gui>
+        <play_pause>true</play_pause>
+        <step>true</step>
+        <start_paused>false</start_paused>
+      </plugin>
+      <plugin filename="WorldStats" name="World stats">
+        <gz-gui>
+          <title>World stats</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">110</property>
+          <property type="double" key="width">290</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="right" target="right"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </gz-gui>
+        <sim_time>true</sim_time>
+        <real_time>true</real_time>
+        <real_time_factor>true</real_time_factor>
+      </plugin>
+      <plugin filename="EntityTree" name="Entity tree"/>
+    </gui>
+
+    <!-- Map 3D thật của team (atrium-five-floors.glb: xoay +90 độ quanh trục X để đổi glTF Y-up về Gazebo Z-up) -->
+    <model name="atrium_five_floors_map">
+      <static>true</static>
+      <pose>0 0 0 1.5707963 0 0</pose>
+      <link name="link">
+        <!-- Mặt sàn + 4 tường bao collision nhẹ (giữ 60 FPS, không để drone đi xuyên tường tòa nhà) -->
+        <collision name="floor_1_col">
+          <pose>0 0 -0.05 0 0 0</pose>
+          <geometry><box><size>36 36 0.10</size></box></geometry>
+        </collision>
+        <collision name="wall_east_col">
+          <pose>11.0 0 9.0 0 0 0</pose>
+          <geometry><box><size>0.4 34 18.0</size></box></geometry>
+        </collision>
+        <collision name="wall_west_col">
+          <pose>-11.0 0 9.0 0 0 0</pose>
+          <geometry><box><size>0.4 34 18.0</size></box></geometry>
+        </collision>
+        <collision name="wall_north_col">
+          <pose>0 11.0 9.0 0 0 0</pose>
+          <geometry><box><size>34 0.4 18.0</size></box></geometry>
+        </collision>
+        <collision name="wall_south_col">
+          <pose>0 -11.0 9.0 0 0 0</pose>
+          <geometry><box><size>34 0.4 18.0</size></box></geometry>
+        </collision>
+        <!-- Collision hình trụ vô hình bọc đúng 5 người nhận (8.5, 1.5) bên trong file .glb để drone không đi xuyên người -->
+        <collision name="person_f1_col"><pose>8.5 1.5 0.88 0 0 0</pose><geometry><cylinder><radius>0.30</radius><length>1.75</length></cylinder></geometry></collision>
+        <collision name="person_f2_col"><pose>8.5 1.5 4.38 0 0 0</pose><geometry><cylinder><radius>0.30</radius><length>1.75</length></cylinder></geometry></collision>
+        <collision name="person_f3_col"><pose>8.5 1.5 7.88 0 0 0</pose><geometry><cylinder><radius>0.30</radius><length>1.75</length></cylinder></geometry></collision>
+        <collision name="person_f4_col"><pose>8.5 1.5 11.38 0 0 0</pose><geometry><cylinder><radius>0.30</radius><length>1.75</length></cylinder></geometry></collision>
+        <collision name="person_f5_col"><pose>8.5 1.5 14.88 0 0 0</pose><geometry><cylinder><radius>0.30</radius><length>1.75</length></cylinder></geometry></collision>
+        <visual name="atrium_glb_visual">
+          <geometry>
+            <mesh>
+              <uri>file:///mnt/d/FPTDocuments/Semester_8/Drone/DronePi/exports/exports/atrium-five-floors.glb</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Vật cản thực tế trên Sảnh Tầng 1 dọc đường bay H1(0,0) / H2(0,-5) -> F1(8.0,0.2) để test VFH+ FPV né vật cản -->
+    <model name="f1_standee_fpt">
+      <static>true</static>
+      <pose>2.5 0.1 1.05 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.22 0.85 2.10</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.22 0.85 2.10</size></box></geometry>
+          <material><ambient>0.78 0.35 0.10 1</ambient><diffuse>0.95 0.43 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="f1_event_table">
+      <static>true</static>
+      <pose>4.4 -0.8 0.42 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.90 1.70 0.84</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.90 1.70 0.84</size></box></geometry>
+          <material><ambient>0.48 0.35 0.22 1</ambient><diffuse>0.62 0.46 0.30 1</diffuse></material>
+        </visual>
+        <visual name="cloth"><pose>0 0 0.44 0 0 0</pose><geometry><box><size>0.94 1.74 0.04</size></box></geometry>
+          <material><ambient>0.78 0.35 0.10 1</ambient><diffuse>0.95 0.43 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="f1_plant_1">
+      <static>true</static>
+      <pose>4.2 1.4 0 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><pose>0 0 0.70 0 0 0</pose><geometry><cylinder><radius>0.38</radius><length>1.40</length></cylinder></geometry></collision>
+        <visual name="pot"><pose>0 0 0.28 0 0 0</pose><geometry><cylinder><radius>0.25</radius><length>0.56</length></cylinder></geometry>
+          <material><ambient>0.82 0.82 0.80 1</ambient><diffuse>0.92 0.92 0.90 1</diffuse></material>
+        </visual>
+        <visual name="foliage"><pose>0 0 0.95 0 0 0</pose><geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.12 0.42 0.16 1</ambient><diffuse>0.18 0.58 0.22 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="f1_plant_2">
+      <static>true</static>
+      <pose>1.8 -2.6 0 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><pose>0 0 0.70 0 0 0</pose><geometry><cylinder><radius>0.38</radius><length>1.40</length></cylinder></geometry></collision>
+        <visual name="pot"><pose>0 0 0.28 0 0 0</pose><geometry><cylinder><radius>0.25</radius><length>0.56</length></cylinder></geometry>
+          <material><ambient>0.82 0.82 0.80 1</ambient><diffuse>0.92 0.92 0.90 1</diffuse></material>
+        </visual>
+        <visual name="foliage"><pose>0 0 0.95 0 0 0</pose><geometry><sphere><radius>0.42</radius></sphere></geometry>
+          <material><ambient>0.12 0.42 0.16 1</ambient><diffuse>0.18 0.58 0.22 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="f1_student_walkway">
+      <static>true</static>
+      <pose>5.8 0.4 0 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><pose>0 0 0.85 0 0 0</pose><geometry><cylinder><radius>0.26</radius><length>1.70</length></cylinder></geometry></collision>
+        <visual name="legs"><pose>0 0 0.42 0 0 0</pose><geometry><cylinder><radius>0.15</radius><length>0.84</length></cylinder></geometry>
+          <material><ambient>0.12 0.14 0.22 1</ambient><diffuse>0.16 0.18 0.28 1</diffuse></material>
+        </visual>
+        <visual name="torso"><pose>0 0 1.12 0 0 0</pose><geometry><cylinder><radius>0.22</radius><length>0.58</length></cylinder></geometry>
+          <material><ambient>0.15 0.35 0.75 1</ambient><diffuse>0.20 0.45 0.90 1</diffuse></material>
+        </visual>
+        <visual name="head"><pose>0 0 1.56 0 0 0</pose><geometry><sphere><radius>0.13</radius></sphere></geometry>
+          <material><ambient>0.75 0.60 0.48 1</ambient><diffuse>0.88 0.72 0.58 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 2 Điểm Home (Tầng 1) -->
+    <model name="pad_home_h1">
+      <static>true</static>
+      <pose>0.0 0.0 0.012 0 0 0</pose>
+      <link name="link">
+        <visual name="base"><geometry><box><size>0.9 0.9 0.02</size></box></geometry>
+          <material><ambient>0.15 0.38 0.82 1</ambient><diffuse>0.15 0.38 0.82 1</diffuse></material>
+        </visual>
+        <visual name="aruco"><pose>0 0 0.012 0 0 0</pose><geometry><box><size>0.7 0.7 0.002</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal><albedo_map>textures/aruco_id1_home.png</albedo_map></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="pad_home_h2">
+      <static>true</static>
+      <pose>0.0 -5.0 0.012 0 0 0</pose>
+      <link name="link">
+        <visual name="base"><geometry><box><size>0.9 0.9 0.02</size></box></geometry>
+          <material><ambient>0.15 0.38 0.82 1</ambient><diffuse>0.15 0.38 0.82 1</diffuse></material>
+        </visual>
+        <visual name="aruco"><pose>0 0 0.012 0 0 0</pose><geometry><box><size>0.7 0.7 0.002</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal><albedo_map>textures/aruco_id2_home2.png</albedo_map></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 5 Bãi đáp Giao hàng đặt trên sàn hành lang cạnh người nhận Tầng 1..5 (x=8.0, y=0.2; lan can ở x=7.03..7.38, người ở x=8.5, y=1.5) -->
+    <model name="pad_floor_1">
+      <static>true</static>
+      <pose>8.0 0.2 0.012 0 0 0</pose>
+      <link name="link">
+        <visual name="base"><geometry><box><size>0.85 0.85 0.02</size></box></geometry>
+          <material><ambient>0.14 0.68 0.28 1</ambient><diffuse>0.14 0.68 0.28 1</diffuse></material>
+        </visual>
+        <visual name="aruco"><pose>0 0 0.012 0 0 0</pose><geometry><box><size>0.65 0.65 0.002</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal><albedo_map>textures/aruco_id0_delivery.png</albedo_map></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="pad_floor_2">
+      <static>true</static>
+      <pose>8.0 0.2 3.512 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.2 1.2 0.04</size></box></geometry></collision>
+        <visual name="base"><geometry><box><size>0.85 0.85 0.02</size></box></geometry>
+          <material><ambient>0.14 0.68 0.28 1</ambient><diffuse>0.14 0.68 0.28 1</diffuse></material>
+        </visual>
+        <visual name="aruco"><pose>0 0 0.012 0 0 0</pose><geometry><box><size>0.65 0.65 0.002</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal><albedo_map>textures/aruco_id3_f2_east.png</albedo_map></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="pad_floor_3">
+      <static>true</static>
+      <pose>8.0 0.2 7.012 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.2 1.2 0.04</size></box></geometry></collision>
+        <visual name="base"><geometry><box><size>0.85 0.85 0.02</size></box></geometry>
+          <material><ambient>0.14 0.68 0.28 1</ambient><diffuse>0.14 0.68 0.28 1</diffuse></material>
+        </visual>
+        <visual name="aruco"><pose>0 0 0.012 0 0 0</pose><geometry><box><size>0.65 0.65 0.002</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal><albedo_map>textures/aruco_id5_f3_east.png</albedo_map></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="pad_floor_4">
+      <static>true</static>
+      <pose>8.0 0.2 10.512 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.2 1.2 0.04</size></box></geometry></collision>
+        <visual name="base"><geometry><box><size>0.85 0.85 0.02</size></box></geometry>
+          <material><ambient>0.14 0.68 0.28 1</ambient><diffuse>0.14 0.68 0.28 1</diffuse></material>
+        </visual>
+        <visual name="aruco"><pose>0 0 0.012 0 0 0</pose><geometry><box><size>0.65 0.65 0.002</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal><albedo_map>textures/aruco_id6_f4_west.png</albedo_map></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="pad_floor_5">
+      <static>true</static>
+      <pose>8.0 0.2 14.012 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.2 1.2 0.04</size></box></geometry></collision>
+        <visual name="base"><geometry><box><size>0.85 0.85 0.02</size></box></geometry>
+          <material><ambient>0.14 0.68 0.28 1</ambient><diffuse>0.14 0.68 0.28 1</diffuse></material>
+        </visual>
+        <visual name="aruco"><pose>0 0 0.012 0 0 0</pose><geometry><box><size>0.65 0.65 0.002</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal><albedo_map>textures/aruco_id4_f2_west.png</albedo_map></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Drone FPV xuất phát ở Home H1 (0, 0, 1.15) hướng về phía dãy người nhận (+X) -->
+    <model name="delivery_drone">
+      <pose>0 0 1.15 0 0 0</pose>
+      <link name="base_link">
+        <gravity>false</gravity>
+        <inertial>
+          <mass>1.2</mass>
+          <inertia><ixx>8.0</ixx><iyy>8.0</iyy><izz>0.04</izz></inertia>
+        </inertial>
+        <collision name="body_col">
+          <geometry><cylinder><radius>0.22</radius><length>0.10</length></cylinder></geometry>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.24 0.24 0.08</size></box></geometry>
+          <material><ambient>0.12 0.14 0.18 1</ambient><diffuse>0.18 0.22 0.28 1</diffuse></material>
+        </visual>
+        <visual name="arm_1">
+          <pose>0 0 0 0 0 0.7854</pose>
+          <geometry><box><size>0.58 0.03 0.02</size></box></geometry>
+          <material><ambient>0.25 0.25 0.25 1</ambient><diffuse>0.35 0.35 0.35 1</diffuse></material>
+        </visual>
+        <visual name="arm_2">
+          <pose>0 0 0 0 0 -0.7854</pose>
+          <geometry><box><size>0.58 0.03 0.02</size></box></geometry>
+          <material><ambient>0.25 0.25 0.25 1</ambient><diffuse>0.35 0.35 0.35 1</diffuse></material>
+        </visual>
+        <visual name="rotor_fl">
+          <pose>0.20 0.20 0.03 0 0 0</pose>
+          <geometry><cylinder><radius>0.11</radius><length>0.008</length></cylinder></geometry>
+          <material><ambient>0.9 0.15 0.15 0.85</ambient><diffuse>0.95 0.2 0.2 0.85</diffuse></material>
+        </visual>
+        <visual name="rotor_fr">
+          <pose>0.20 -0.20 0.03 0 0 0</pose>
+          <geometry><cylinder><radius>0.11</radius><length>0.008</length></cylinder></geometry>
+          <material><ambient>0.9 0.15 0.15 0.85</ambient><diffuse>0.95 0.2 0.2 0.85</diffuse></material>
+        </visual>
+        <visual name="rotor_rl">
+          <pose>-0.20 0.20 0.03 0 0 0</pose>
+          <geometry><cylinder><radius>0.11</radius><length>0.008</length></cylinder></geometry>
+          <material><ambient>0.15 0.45 0.95 0.85</ambient><diffuse>0.2 0.55 1.0 0.85</diffuse></material>
+        </visual>
+        <visual name="rotor_rr">
+          <pose>-0.20 -0.20 0.03 0 0 0</pose>
+          <geometry><cylinder><radius>0.11</radius><length>0.008</length></cylinder></geometry>
+          <material><ambient>0.15 0.45 0.95 0.85</ambient><diffuse>0.2 0.55 1.0 0.85</diffuse></material>
+        </visual>
+        <sensor name="fpv_camera" type="camera">
+          <pose>0.15 0 0.02 0 0.20 0</pose>
+          <always_on>true</always_on>
+          <update_rate>20</update_rate>
+          <visualize>true</visualize>
+          <topic>/drone/fpv_camera</topic>
+          <camera>
+            <horizontal_fov>1.45</horizontal_fov>
+            <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+            <clip><near>0.05</near><far>40.0</far></clip>
+          </camera>
+        </sensor>
+        <sensor name="downward_camera" type="camera">
+          <pose>0 0 -0.06 0 1.5708 0</pose>
+          <always_on>true</always_on>
+          <update_rate>20</update_rate>
+          <visualize>false</visualize>
+          <topic>/drone/camera</topic>
+          <camera>
+            <horizontal_fov>1.047</horizontal_fov>
+            <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+            <clip><near>0.05</near><far>40.0</far></clip>
+          </camera>
+        </sensor>
+      </link>
+      <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
+        <topic>/model/delivery_drone/cmd_vel</topic>
+      </plugin>
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <odom_topic>/model/delivery_drone/odometry</odom_topic>
+        <odom_publish_frequency>25</odom_publish_frequency>
+        <dimensions>3</dimensions>
+      </plugin>
+    </model>
+  </world>
+</sdf>
