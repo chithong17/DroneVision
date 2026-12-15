@@ -22,10 +22,18 @@ Webcam điện thoại (app IP Webcam): thêm `--source "http://<IP>:8080/video"
 
 ## Model cần tải riêng (không nằm trong git)
 
-- `DronePi/models/yolo11n.pt` (YOLO11n, ~5 MB, Ultralytics)
-- `DronePi/models/midas_v21_small_256.onnx` (Intel MiDaS v2.1 Small, ~63 MB)
-- `DroneSim/models/midas_v21_small_256.onnx` (cùng file MiDaS ở trên)
-- `DronePi/exports/exports/atrium-five-floors.glb` (mô hình tòa nhà 5 tầng của nhóm)
+Sau khi clone, chạy 1 lệnh để tải đủ model về đúng thư mục:
+
+```powershell
+python tools/download_models.py
+```
+
+Script tải về các file sau (bỏ qua file đã có):
+
+- `DronePi/models/yolo11n.pt`: YOLO11n (~5 MB, từ Ultralytics)
+- `DronePi/models/midas_v21_small_256.onnx`: Intel MiDaS v2.1 Small (~63 MB, từ Release `models-v1` của repo này)
+- `DroneSim/models/midas_v21_small_256.onnx`: tự chép từ file MiDaS ở trên
+- `DronePi/exports/exports/atrium-five-floors.glb`: mô hình tòa nhà 5 tầng của nhóm (~21 MB, từ Release `models-v1`)
 
 ## Mô phỏng Gazebo
 
