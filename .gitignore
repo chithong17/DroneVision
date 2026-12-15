@@ -1,4 +1,4 @@
-# Python
+﻿# Python
 .venv/
 .tools/
 __pycache__/
@@ -8,14 +8,8 @@ __pycache__/
 .tmp/
 logs/
 
-# Model nặng (tải riêng, xem README)
-*.pt
-*.onnx
-*_ncnn_model/
-
-# Mô hình 3D tòa nhà (nhóm chia sẻ riêng)
+# Dữ liệu 3D gốc (obj/zip nặng) - chỉ giữ file .glb trong DroneSim/models
 DronePi/exports/
 DronePi/exports.zip
-*.glb
 *.obj
 *.zip

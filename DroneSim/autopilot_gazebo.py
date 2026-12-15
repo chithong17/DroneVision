@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Bộ điều khiển tự hành ĐA TẦNG 3D (THUẦN CAMERA FPV + VFH+) cho Sảnh Penrose ĐH FPT.
 
 Tính năng:
@@ -27,7 +27,7 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 
-DRONEPI_ROOT = Path("/mnt/d/FPTDocuments/Semester_8/Drone/DronePi")
+DRONEPI_ROOT = Path(__file__).resolve().parent.parent / "DronePi"
 if str(DRONEPI_ROOT) not in sys.path:
     sys.path.insert(0, str(DRONEPI_ROOT))
 
@@ -146,7 +146,7 @@ def _quat_to_euler(w: float, x: float, y: float, z: float) -> Tuple[float, float
     return roll, pitch, yaw
 
 
-MIDAS_MODEL_PATH = Path("/mnt/d/FPTDocuments/Semester_8/Drone/DroneSim/models/midas_v21_small_256.onnx")
+MIDAS_MODEL_PATH = Path(__file__).resolve().parent / "models" / "midas_v21_small_256.onnx"
 
 
 class VfhPlusFpvPlanner:
